@@ -1,7 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Linking, Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { apiRequest } from '../services/api';
+import { showToast } from '../services/feedback';
+import { getHttpErrorState } from '../services/httpErrors';
 import WebLeafletMap from '../components/WebLeafletMap';
+import { getThemeColors } from '../theme';
+import { useAppTheme } from '../components/theme/AppThemeProvider';
+import AppCard from '../components/ui/AppCard';
+import EmptyState from '../components/ui/EmptyState';
+import PrimaryButton from '../components/ui/PrimaryButton';
+import ScreenErrorState from '../components/ui/ScreenErrorState';
+import SectionHeader from '../components/ui/SectionHeader';
 
 let MapView = null;
 let Marker = null;
@@ -69,14 +78,21 @@ const buildClusters = (points, region) => {
 };
 
 export default function NutritionistsMapScreen({ navigation, user }) {
+  const { resolvedTheme, isDark } = useAppTheme();
+  const themeColors = getThemeColors(resolvedTheme);
+  const focusBorderColor = isDark ? themeColors.darkMid : '#111827';
   const mapRef = useRef(null);
   const hasFitOnceRef = useRef(false);
 
   const [nutritionists, setNutritionists] = useState([]);
   const [region, setRegion] = useState(DEFAULT_REGION);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState(null);
 
   const loadNutritionists = async () => {
+    setIsLoading(true);
     try {
+      setLoadError(null);
       const query =
         user?.userType === 'patient' && user?.id
           ? `?patientId=${encodeURIComponent(user.id)}`
@@ -84,7 +100,14 @@ export default function NutritionistsMapScreen({ navigation, user }) {
       const data = await apiRequest(`/nutritionists/search${query}`);
       setNutritionists(data.nutritionists || []);
     } catch (error) {
-      Alert.alert('Error', error instanceof Error ? error.message : 'No se pudo cargar mapa');
+      setLoadError(getHttpErrorState(error, 'No se pudo cargar el mapa de nutricionistas'));
+      showToast({
+        type: 'error',
+        title: 'No se pudo cargar el mapa',
+        message: error instanceof Error ? error.message : 'Intentá nuevamente.',
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -128,7 +151,11 @@ export default function NutritionistsMapScreen({ navigation, user }) {
       const Location = await import('expo-location');
       const permission = await Location.requestForegroundPermissionsAsync();
       if (permission.status !== 'granted') {
-        Alert.alert('Permiso requerido', 'Debes habilitar ubicación para centrar el mapa.');
+        showToast({
+          type: 'warning',
+          title: 'Permiso requerido',
+          message: 'Debes habilitar ubicación para centrar el mapa.',
+        });
         return;
       }
 
@@ -146,10 +173,11 @@ export default function NutritionistsMapScreen({ navigation, user }) {
         350
       );
     } catch (error) {
-      Alert.alert(
-        'Ubicación no disponible',
-        'Instala expo-location (`npx expo install expo-location`) para usar esta función.'
-      );
+      showToast({
+        type: 'error',
+        title: 'Ubicación no disponible',
+        message: 'Instalá expo-location (`npx expo install expo-location`) para usar esta función.',
+      });
     }
   };
 
@@ -168,48 +196,96 @@ export default function NutritionistsMapScreen({ navigation, user }) {
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Mapa de Nutricionistas</Text>
-      <Text style={styles.subtitle}>Mapa real + clustering de pines</Text>
+    <View style={[styles.container, { backgroundColor: themeColors.background }]}>
+      <SectionHeader title="Mapa de Nutricionistas" subtitle="Mapa real + clustering de pines" style={styles.header} />
 
-      {Platform.OS === 'web' ? (
-        <View style={styles.webFallback}>
-          <Text style={styles.webFallbackTitle}>Mapa web interactivo (OpenStreetMap + Leaflet)</Text>
+      {loadError && !isLoading && pointsWithCoords.length === 0 ? (
+        <ScreenErrorState
+          title={loadError.title}
+          description={loadError.description}
+          icon={loadError.icon}
+          retryLabel={loadError.retryLabel}
+          onRetry={loadNutritionists}
+          secondaryLabel="Volver al inicio"
+          onSecondary={() => navigation.navigate('Dashboard')}
+        />
+      ) : Platform.OS === 'web' ? (
+        <AppCard
+          style={[
+            styles.webFallback,
+            {
+              backgroundColor: themeColors.white,
+              borderColor: themeColors.border,
+              borderWidth: isDark ? 1 : 0,
+            },
+          ]}
+        >
+          <Text style={[styles.webFallbackTitle, { color: themeColors.gray }]}>Mapa web interactivo (OpenStreetMap + Leaflet)</Text>
           <View style={styles.webMapContainer}>
             <WebLeafletMap
               points={pointsWithCoords}
               onSelect={(item) => navigation.navigate('NutritionistDetail', { nutritionist: item })}
             />
           </View>
-          {pointsWithCoords.slice(0, 3).map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              style={styles.webQuickItem}
-              onPress={() =>
-                Linking.openURL(
-                  `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}`
-                )
-              }
-            >
-              <Text style={styles.webQuickName}>{item.name}</Text>
-              <Text style={styles.webQuickText}>Cómo llegar</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+          {pointsWithCoords.length === 0 ? (
+            <EmptyState
+              icon="location-outline"
+              title="Sin coordenadas disponibles"
+              description="Probá explorar perfiles para encontrar profesionales con ubicación publicada."
+              ctaLabel="Explorar nutricionistas"
+              onCta={() => navigation.navigate('Discover')}
+              secondaryLabel="Reintentar"
+              onSecondary={loadNutritionists}
+            />
+          ) : (
+            pointsWithCoords.slice(0, 3).map((item) => (
+              <Pressable
+                key={item.id}
+                style={({ hovered, focused, pressed }) => [
+                  styles.webQuickItem,
+                  styles.webCursor,
+                  {
+                    borderColor: themeColors.border,
+                    backgroundColor: themeColors.white,
+                  },
+                  hovered && styles.interactiveHover,
+                  focused && [styles.interactiveFocus, { borderColor: focusBorderColor }],
+                  pressed && styles.interactivePressed,
+                ]}
+                onPress={() =>
+                  Linking.openURL(
+                    `https://www.google.com/maps/search/?api=1&query=${item.latitude},${item.longitude}`
+                  )
+                }
+              >
+                <Text style={[styles.webQuickName, { color: themeColors.primary }]}>{item.name}</Text>
+                <Text style={[styles.webQuickText, { color: themeColors.darkMid }]}>Cómo llegar</Text>
+              </Pressable>
+            ))
+          )}
+        </AppCard>
       ) : (
         <>
           <View style={styles.actionsRow}>
-            <TouchableOpacity style={styles.actionButton} onPress={centerOnMyLocation}>
-              <Text style={styles.actionButtonText}>Mi ubicación</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.actionButton} onPress={fitAllMarkers}>
-              <Text style={styles.actionButtonText}>Ver todos</Text>
-            </TouchableOpacity>
+            <PrimaryButton
+              label="Mi ubicación"
+              icon={<Ionicons name="locate-outline" size={14} color="#fff" />}
+              onPress={centerOnMyLocation}
+              gradient={themeColors.gradients.green}
+              style={styles.actionButton}
+            />
+            <PrimaryButton
+              label="Ver todos"
+              icon={<Ionicons name="expand-outline" size={14} color="#fff" />}
+              onPress={fitAllMarkers}
+              gradient={themeColors.gradients.green}
+              style={styles.actionButton}
+            />
           </View>
 
           <MapView
             ref={mapRef}
-            style={styles.map}
+            style={[styles.map, { borderColor: themeColors.border }]}
             initialRegion={DEFAULT_REGION}
             onRegionChangeComplete={setRegion}
           >
@@ -231,12 +307,12 @@ export default function NutritionistsMapScreen({ navigation, user }) {
                         navigation.navigate('NutritionistDetail', { nutritionist: item })
                       }
                     >
-                      <View style={styles.callout}>
-                        <Text style={styles.calloutTitle}>{item.name}</Text>
-                        <Text style={styles.calloutText}>{item.specialty || 'Sin especialidad'}</Text>
-                        <Text style={styles.calloutText}>{item.address || 'Sin dirección'}</Text>
-                        <Text style={styles.calloutText}>${item.consultationPrice || '-'}</Text>
-                        <Text style={styles.calloutTap}>Toca para ver detalle</Text>
+                      <View style={[styles.callout, { backgroundColor: themeColors.white }]}>
+                        <Text style={[styles.calloutTitle, { color: themeColors.primary }]}>{item.name}</Text>
+                        <Text style={[styles.calloutText, { color: themeColors.darkMid }]}>{item.specialty || 'Sin especialidad'}</Text>
+                        <Text style={[styles.calloutText, { color: themeColors.darkMid }]}>{item.address || 'Sin dirección'}</Text>
+                        <Text style={[styles.calloutText, { color: themeColors.darkMid }]}>${item.consultationPrice || '-'}</Text>
+                        <Text style={[styles.calloutTap, { color: themeColors.primary }]}>Toca para ver detalle</Text>
                       </View>
                     </Callout>
                   </Marker>
@@ -271,7 +347,7 @@ export default function NutritionistsMapScreen({ navigation, user }) {
                     );
                   }}
                 >
-                  <View style={styles.clusterPin}>
+                  <View style={[styles.clusterPin, { backgroundColor: themeColors.primary }]}>
                     <Text style={styles.clusterPinText}>{cluster.count}</Text>
                   </View>
                 </Marker>
@@ -281,7 +357,7 @@ export default function NutritionistsMapScreen({ navigation, user }) {
         </>
       )}
 
-      <Text style={styles.meta}>
+      <Text style={[styles.meta, { color: themeColors.gray }]}>
         Profesionales con coordenadas: {pointsWithCoords.length} / {nutritionists.length}
       </Text>
     </View>
@@ -289,37 +365,22 @@ export default function NutritionistsMapScreen({ navigation, user }) {
 }
 
 const styles = StyleSheet.create({
+  webCursor: Platform.OS === 'web' ? { cursor: 'pointer' } : {},
+  interactiveHover: { opacity: 0.96 },
+  interactiveFocus: { borderWidth: 2, borderColor: '#111827' },
+  interactivePressed: { opacity: 0.9, transform: [{ scale: 0.985 }] },
   container: {
     flex: 1,
     backgroundColor: '#fff',
     padding: 16,
   },
-  title: {
-    fontSize: 26,
-    fontWeight: '800',
-    color: '#2E8B57',
-  },
-  subtitle: {
-    color: '#5d6b63',
-    marginTop: 6,
-    marginBottom: 10,
-  },
+  header: { marginBottom: 10 },
   actionsRow: {
     flexDirection: 'row',
     gap: 8,
     marginBottom: 10,
   },
-  actionButton: {
-    borderWidth: 1,
-    borderColor: '#2E8B57',
-    borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-  },
-  actionButtonText: {
-    color: '#2E8B57',
-    fontWeight: '700',
-  },
+  actionButton: { flex: 1 },
   map: {
     flex: 1,
     borderRadius: 12,
@@ -369,6 +430,9 @@ const styles = StyleSheet.create({
   },
   webFallback: {
     flex: 1,
+    paddingTop: 12,
+    paddingHorizontal: 12,
+    paddingBottom: 12,
   },
   webFallbackTitle: {
     fontSize: 13,

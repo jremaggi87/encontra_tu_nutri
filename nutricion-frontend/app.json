@@ -1,19 +1,20 @@
 {
   "expo": {
-    "name": "nutricion-frontend",
-    "slug": "nutricion-frontend",
+    "name": "NutriMatch",
+    "slug": "nutrimatch",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "image": "./assets/splash-screen.png",
+      "resizeMode": "cover",
+      "backgroundColor": "#F9B82A"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.joseremaggi.nutrimatch"
     },
     "android": {
       "adaptiveIcon": {
@@ -22,16 +23,8 @@
       },
       "edgeToEdgeEnabled": true
     },
-  "expo": {
-    "name": "NutriMatch",
-    "slug": "nutrimatch",
     "web": {
-      "build": {
-        "babel": {
-          "include": ["react-native-reanimated", "react-native-gesture-handler"]
-        }
-      }
+      "bundler": "metro"
     }
   }
-}
 }

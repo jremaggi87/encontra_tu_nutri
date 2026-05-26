@@ -1,12 +1,32 @@
 import React from 'react';
-import { Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { INSURANCE_OPTIONS } from '../services/insuranceOptions';
+import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 import {
+  ALL_TREATMENT_GOALS,
   NUTRITIONIST_SERVICE_OPTIONS,
   SPECIALTY_OPTIONS,
 } from '../services/profileOptions';
+import InsuranceSearch from './InsuranceSearch';
 
-export default function NutritionistProfileForm({ form, setForm, styles }) {
+function OptionPressable({ style, children, ...props }) {
+  return (
+    <Pressable
+      {...props}
+      accessibilityRole="button"
+      style={({ hovered, focused, pressed }) => [
+        style,
+        { minHeight: 44, justifyContent: 'center' },
+        Platform.OS === 'web' ? { cursor: 'pointer' } : null,
+        hovered ? { opacity: 0.96 } : null,
+        focused ? { borderWidth: 2, borderColor: '#111827' } : null,
+        pressed ? { opacity: 0.9, transform: [{ scale: 0.985 }] } : null,
+      ]}
+    >
+      {children}
+    </Pressable>
+  );
+}
+
+export default function NutritionistProfileForm({ form, setForm, styles, themeColors, isDark }) {
   return (
     <>
       <Text style={styles.label}>Título</Text>
@@ -14,6 +34,7 @@ export default function NutritionistProfileForm({ form, setForm, styles }) {
         style={styles.input}
         value={form.degree}
         onChangeText={(value) => setForm((prev) => ({ ...prev, degree: value }))}
+        accessibilityLabel="Título"
       />
 
       <Text style={styles.label}>Especialidad</Text>
@@ -21,50 +42,64 @@ export default function NutritionistProfileForm({ form, setForm, styles }) {
         {SPECIALTY_OPTIONS.map((option) => {
           const selected = form.specialty === option;
           return (
-            <TouchableOpacity
+            <OptionPressable
               key={option}
               style={[styles.optionChip, selected && styles.optionChipActive]}
               onPress={() => setForm((prev) => ({ ...prev, specialty: option }))}
+              accessibilityLabel={`Especialidad: ${option}`}
             >
               <Text style={[styles.optionChipText, selected && styles.optionChipTextActive]}>
                 {option}
               </Text>
-            </TouchableOpacity>
+            </OptionPressable>
           );
         })}
       </View>
 
-      <Text style={styles.label}>Obra social / prepaga que atiende</Text>
+      <Text style={styles.label}>Objetivos que puedo atender</Text>
       <View style={styles.optionsWrap}>
-        {INSURANCE_OPTIONS.map((option) => {
-          const selected = form.insuranceOptions.includes(option);
+        {ALL_TREATMENT_GOALS.map((option) => {
+          const selected = (form.nutritionistGoals || []).includes(option);
           return (
-            <TouchableOpacity
+            <OptionPressable
               key={option}
               style={[styles.optionChip, selected && styles.optionChipActive]}
               onPress={() =>
                 setForm((prev) => ({
                   ...prev,
-                  insuranceOptions: prev.insuranceOptions.includes(option)
-                    ? prev.insuranceOptions.filter((item) => item !== option)
-                    : [...prev.insuranceOptions, option],
+                  nutritionistGoals: (prev.nutritionistGoals || []).includes(option)
+                    ? (prev.nutritionistGoals || []).filter((g) => g !== option)
+                    : [...(prev.nutritionistGoals || []), option],
                 }))
               }
+              accessibilityLabel={`Objetivo: ${option}`}
             >
               <Text style={[styles.optionChipText, selected && styles.optionChipTextActive]}>
                 {option}
               </Text>
-            </TouchableOpacity>
+            </OptionPressable>
           );
         })}
       </View>
+
+      <Text style={styles.label}>Obra social / prepaga que atiende</Text>
+      {themeColors ? (
+        <InsuranceSearch
+          value={form.insuranceOptions}
+          onChange={(v) => setForm((prev) => ({ ...prev, insuranceOptions: v }))}
+          multi
+          placeholder="Buscar y agregar obra social..."
+          themeColors={themeColors}
+          isDark={isDark}
+        />
+      ) : null}
 
       <Text style={styles.label}>Servicios ofrecidos</Text>
       <View style={styles.optionsWrap}>
         {NUTRITIONIST_SERVICE_OPTIONS.map((option) => {
           const selected = form.servicesOffered.includes(option);
           return (
-            <TouchableOpacity
+            <OptionPressable
               key={option}
               style={[styles.optionChip, selected && styles.optionChipActive]}
               onPress={() =>
@@ -75,11 +110,12 @@ export default function NutritionistProfileForm({ form, setForm, styles }) {
                     : [...prev.servicesOffered, option],
                 }))
               }
+              accessibilityLabel={`Servicio ofrecido: ${option}`}
             >
               <Text style={[styles.optionChipText, selected && styles.optionChipTextActive]}>
                 {option}
               </Text>
-            </TouchableOpacity>
+            </OptionPressable>
           );
         })}
       </View>
@@ -90,6 +126,7 @@ export default function NutritionistProfileForm({ form, setForm, styles }) {
         value={form.consultationPrice}
         onChangeText={(value) => setForm((prev) => ({ ...prev, consultationPrice: value }))}
         keyboardType="decimal-pad"
+        accessibilityLabel="Precio de la consulta"
       />
     </>
   );

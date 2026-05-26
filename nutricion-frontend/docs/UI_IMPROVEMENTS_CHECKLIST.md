@@ -1,0 +1,494 @@
+# UI Improvements Checklist
+
+Ultima actualizacion: 2026-03-13
+
+## Estado general
+- [~] 1. Skeletons consistentes en todas las pantallas.
+- [~] 2. Estados vacios accionables con CTA.
+- [x] 3. Feedback global tipo toast/snackbar (reemplazar Alert dispersos).
+- [~] 4. Sistema visual unico para formularios (requeridos/errores inline/validacion en vivo).
+- [~] 5. Jerarquia tipografica mas clara.
+- [~] 6. Mejorar contraste en overlays sobre imagenes.
+- [x] 7. Accesibilidad (touch targets, screen reader, foco web).
+- [x] 8. Navegacion con breadcrumb/back hints en flujos largos.
+- [~] 9. Responsive fino en web/tablet.
+- [x] 10. Unificar componentes reutilizables (Card/Badge/SectionHeader/EmptyState/PrimaryButton).
+- [x] 11. Microinteracciones coherentes (hover/focus/press) en web.
+- [~] 12. Tema visual por rol (paciente/nutricionista).
+- [~] 13. Agenda con timeline/agrupacion por dia.
+- [x] 14. Centro de notificaciones con filtros y prioridad visual.
+- [x] 15. Dark mode opcional.
+- [~] 16. Pulir iconografia/ilustraciones para evitar mezcla de estilos.
+- [~] 17. Revisar copy UX completo (texto corto y orientado a accion).
+- [~] 18. Pantallas de error (401/404/500) con recovery claro.
+- [~] 19. Indicadores de progreso en flujos multi-step.
+- [x] 20. Checklist visual de onboarding inicial.
+
+## Avances recientes
+- Accesibilidad y copy en Home/Menu/Login/Profile/Discover/MyNutritionists/Invitations/Conversations/FoodGuides/NutritionTips/NutritionalEducation/OtherApps.
+- Accesibilidad transversal (nuevo bloque):
+  - `ActionPressable` con `accessibilityRole=\"button\"` por defecto en pantallas principales.
+  - Labels agregados en formularios y acciones críticas:
+    - Anamnesis (todos los `TextInput` principales).
+    - Rating (estrellas y envío).
+    - Reprogramación de turno (selección de bloque).
+    - FindMyNutri (tarjetas de entrada).
+  - Componentes compartidos migrados a `Pressable` accesible:
+    - `PatientProfileForm`
+    - `NutritionistProfileForm`
+    - `GradientButton`
+    - `TestifyTechFooter`
+  - Estado actual: sin `TouchableOpacity` en `src/` y build web OK.
+- ToastHost global ya integrado en App.
+- Reemplazo de Alert por showToast en:
+  - ProfileScreen
+  - NutritionistDetailScreen
+  - ChatScreen
+  - RescheduleAppointmentScreen
+  - NutritionistRatingScreen
+  - RecommendedNutritionistsScreen
+  - NutritionistAvailabilityScreen (excepto confirmacion destructiva)
+  - InventoryScreen (excepto confirmaciones/despliegues largos en modal)
+  - NutritionistPatientsScreen
+  - NutritionistsMapScreen
+  - PatientPlansRecipesScreen
+  - NutritionistPatientWorkspaceScreen
+  - Alert.alert remanente en `src/screens`: 5 casos (confirmacion destructiva o modal informativo largo)
+- Flujos largos con hints activos:
+  - RegisterScreen (step progress + flow hint)
+  - ScheduleAppointmentScreen (paso 2 de 3 + back hint)
+  - AnamnesisFormScreen (paso 3 de 3)
+  - RescheduleAppointmentScreen (paso 3 de 3 + back hint)
+  - NutritionistAvailabilityScreen (paso 1 de 2 + back hint)
+  - NutritionistPatientWorkspaceScreen (flow hint + back hint)
+  - PatientPlansRecipesScreen (flow hint + back hint)
+- Microinteracciones web aplicadas (hover/focus/press):
+  - componentes compartidos: EmptyState, ScreenErrorState, PrimaryButton
+  - acciones clave: Discover (chips y CTAs de tarjetas), MyNutritionists (CTAs), Invitations (CTAs)
+  - acciones clave: Appointments (agenda/lista + CTAs), Notifications (chips de filtro), AuthenticatedHome (cards y shortcuts), OtherApps (contacto)
+  - acciones clave: NutritionistAvailability (filtros, templates, slots), Inventory (filtros, acciones rápidas, formularios), NutritionistPatientWorkspace (modales y acciones principales)
+  - acciones clave: Profile, PatientPlansRecipes, Register, Login, FoodGuides
+  - acciones clave: NutritionTips, NutritionistDetail, RecommendedNutritionists, NutritionistsMap, NutritionistPatients
+  - acciones clave: Menu, NutritionistRating, NutritionalEducation, Home, AnamnesisForm, ScheduleAppointment, RescheduleAppointment, Chat, Conversations, FindMyNutri
+  - estado: cobertura completa en `src/screens` (sin `TouchableOpacity` remanente)
+- Dark mode base (nuevo bloque):
+  - `AppThemeProvider` global en `App.js` con preferencia `system|light|dark`.
+  - Persistencia de preferencia (`localStorage` web / archivo local en native).
+  - Selector de apariencia agregado en `ProfileScreen`.
+  - Navegacion y shell (`NavigationContainer`, fondo app, header gradient) ya reaccionan a tema.
+  - Componentes compartidos theme-aware:
+    - `EmptyState`
+    - `ScreenErrorState`
+    - `FormField`
+    - `PrimaryButton`
+    - `AppCard`
+    - `Badge`
+    - `SectionHeader`
+    - `Skeleton`
+    - `ToastHost`
+    - `GradientButton`
+    - `TestifyTechFooter`
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en pantallas core legacy (nuevo bloque):
+  - Pantallas ajustadas:
+    - `HomeScreen`
+    - `MenuScreen`
+    - `DiscoverScreen`
+    - `AppointmentsScreen`
+    - `AuthenticatedHomeScreen`
+  - Ajustes aplicados:
+    - fondos, cards y bordes según tema activo.
+    - textos/íconos principales con contraste en oscuro.
+    - gradientes principales migrados a `themeColors`.
+    - foco web (`focus`) con borde dinámico en tema oscuro.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en pantallas secundarias (nuevo bloque):
+  - Pantallas ajustadas:
+    - `ConversationsScreen`
+    - `ChatScreen`
+    - `OtherAppsScreen`
+  - Ajustes aplicados:
+    - fondos, cards y áreas de input según tema activo.
+    - foco web con borde dinámico en oscuro.
+    - contraste de textos/metadatos en estados vacíos y listados.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en auth/onboarding (nuevo bloque):
+  - Pantallas ajustadas:
+    - `LoginScreen`
+    - `RegisterScreen`
+    - `FindMyNutriScreen`
+  - Ajustes aplicados:
+    - headers/gradientes y contenedores principales adaptados al tema activo.
+    - formularios y chips con contraste correcto en oscuro.
+    - foco web con borde dinámico en acciones primarias/secundarias.
+    - CTA y mensajes inline (errores/estado) con colores compatibles en modo oscuro.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en pantallas de vínculo/alertas (nuevo bloque):
+  - Pantallas ajustadas:
+    - `MyNutritionistsScreen`
+    - `InvitationsScreen`
+    - `NotificationsScreen`
+  - Ajustes aplicados:
+    - fondos de pantalla, cards y bordes adaptados por tema.
+    - textos secundarios/metadatos y chips con contraste correcto en oscuro.
+    - foco web dinámico por tema en acciones y filtros.
+    - gradientes principales migrados a `themeColors`.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en flujo de turnos/disponibilidad (nuevo bloque):
+  - Pantallas ajustadas:
+    - `ScheduleAppointmentScreen`
+    - `RescheduleAppointmentScreen`
+    - `NutritionistAvailabilityScreen`
+  - Ajustes aplicados:
+    - fondos, headers y cards adaptados por tema.
+    - inputs/chips/plantillas con contraste correcto en oscuro.
+    - foco web dinámico por tema en acciones.
+    - iconografía de encabezado llevada a variante `outline`.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en educación nutricional (nuevo bloque):
+  - Pantallas ajustadas:
+    - `FoodGuidesScreen`
+    - `NutritionTipsScreen`
+    - `NutritionalEducationScreen`
+  - Ajustes aplicados:
+    - fondos, headers y tarjetas principales adaptados por tema.
+    - buscadores/filtros/chips con contraste correcto en oscuro.
+    - foco web dinámico por tema en acciones y favoritos.
+    - gradientes de header migrados a `themeColors`.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en anamnesis/inventario/detalle (nuevo bloque):
+  - Pantallas ajustadas:
+    - `AnamnesisFormScreen`
+    - `InventoryScreen`
+    - `NutritionistDetailScreen`
+  - Ajustes aplicados:
+    - fondos de pantalla, cards y formularios adaptados por tema.
+    - chips, badges y estados informativos con contraste correcto en oscuro.
+    - gradientes de encabezado/CTA migrados a `themeColors`.
+    - foco web dinámico por tema en acciones y filtros.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en recomendados/mapa/rating (nuevo bloque):
+  - Pantallas ajustadas:
+    - `RecommendedNutritionistsScreen`
+    - `NutritionistsMapScreen`
+    - `NutritionistRatingScreen`
+  - Ajustes aplicados:
+    - fondos, tarjetas y componentes de interacción adaptados por tema.
+    - badges/feedback/estados informativos con contraste correcto en oscuro.
+    - gradientes de header/CTA migrados a `themeColors`.
+    - foco web dinámico por tema en botones y tarjetas.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Dark mode en pacientes/workspace final (nuevo bloque):
+  - Pantallas ajustadas:
+    - `NutritionistPatientsScreen`
+    - `NutritionistPatientWorkspaceScreen`
+    - `PatientPlansRecipesScreen`
+  - Ajustes aplicados:
+    - fondos, secciones y tarjetas principales adaptados por tema.
+    - tabs, badges, filtros e inputs con contraste correcto en oscuro.
+    - gradientes de encabezado/CTA migrados a `themeColors`.
+    - foco web dinámico por tema en acciones clave y modales.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Iconografia (inicio de bloque):
+  - Unificacion inicial en `Home`, `Menu` y `AuthenticatedHome` para reducir mezcla `filled`/`outline`.
+  - Acciones principales migradas a variante `outline` para consistencia visual.
+  - Extendido a `LoginScreen`, `RegisterScreen` y `FindMyNutriScreen` (headers y accesos principales).
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Iconografia (bloque 2):
+  - Pantallas ajustadas:
+    - `RecommendedNutritionistsScreen`
+    - `NutritionistPatientWorkspaceScreen`
+    - `PatientPlansRecipesScreen`
+    - `NutritionistRatingScreen`
+  - Ajustes aplicados:
+    - acciones y señales visuales clave migradas a `outline` para reducir mezcla de estilos.
+    - coherencia `outline` en CTAs de match/pasar, estados de confirmación y controles de modal.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Iconografia (bloque 3):
+  - Pantallas ajustadas:
+    - `AppointmentsScreen`
+    - `ProfileScreen`
+    - `OtherAppsScreen`
+    - `ConversationsScreen`
+    - `InventoryScreen`
+    - `ChatScreen`
+    - `FoodGuidesScreen`
+    - `NutritionTipsScreen`
+    - `DiscoverScreen`
+    - `LoginScreen`
+    - `AuthenticatedHomeScreen`
+    - `MyNutritionistsScreen`
+  - Ajustes aplicados:
+    - iconos de accion y contexto migrados a variante `outline` (busqueda, envio, calendario, camara, info y cierres).
+    - unificacion adicional de iconos de acceso y CTA en home y pantallas de contenido.
+    - quedan intencionalmente `star` (rating) y `chevron-forward/back` (navegacion direccional) para no perder semantica visual.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Copy UX + vacíos accionables (bloque 1):
+  - Pantallas ajustadas:
+    - `ConversationsScreen`
+    - `MyNutritionistsScreen`
+    - `NutritionistAvailabilityScreen`
+    - `RescheduleAppointmentScreen`
+    - `NutritionistsMapScreen`
+  - Ajustes aplicados:
+    - textos de estado vacio más directos y orientados a acción.
+    - CTAs y acciones secundarias agregadas para recovery (buscar nutri, ver pacientes, volver a inicio, reintentar).
+    - consistencia de lenguaje en mensajes vacíos para reducir ambigüedad.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Copy UX + vacíos accionables (bloque 2):
+  - Pantallas ajustadas:
+    - `NutritionistPatientsScreen`
+    - `NutritionistPatientWorkspaceScreen`
+    - `NutritionistDetailScreen`
+    - `InventoryScreen`
+  - Ajustes aplicados:
+    - estados vacíos de rol restringido con recovery explícito (`Volver al inicio` / `Buscar nutricionista`).
+    - estado vacío de pacientes con acción secundaria hacia invitaciones.
+    - anamnesis pendiente en workspace con CTA de reenvío de solicitud.
+    - fallback de detalle de nutricionista con acción directa para volver a explorar perfiles.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Jerarquía tipográfica + responsive (bloque 1):
+  - Pantallas ajustadas:
+    - `NutritionistAvailabilityScreen`
+    - `RescheduleAppointmentScreen`
+  - Ajustes aplicados:
+    - ancho máximo responsive por breakpoint (`1040/920/full`) para mejorar lectura en web/tablet.
+    - estructura con `contentWrap` para mantener consistencia horizontal entre header, listas y estados vacíos.
+    - jerarquía de sección mejorada con `SectionHeader` en disponibilidad para bloques futuros.
+    - copy de subtítulo refinado en reprogramación para mayor claridad.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Pantallas de error 401/404/500 (bloque 1):
+  - Pantallas ajustadas:
+    - `NutritionistAvailabilityScreen`
+    - `RescheduleAppointmentScreen`
+  - Ajustes aplicados:
+    - integración de `getHttpErrorState` para mapear respuestas 401/404/500 a estado de error entendible.
+    - render de `ScreenErrorState` con `retry` y acción secundaria de recuperación (`Volver al inicio`).
+    - mantenimiento del empty state normal cuando no hay error de backend.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Pantallas de error 401/404/500 (bloque 2):
+  - Pantallas ajustadas:
+    - `ConversationsScreen`
+    - `ScheduleAppointmentScreen`
+  - Ajustes aplicados:
+    - carga de datos con estado de error explícito (sin fallback silencioso a vacío).
+    - integración de `getHttpErrorState` + `ScreenErrorState` con `retry` y CTA secundaria contextual.
+    - en agendado de turnos, estado vacío conserva CTA de negocio y el error queda diferenciado con recovery claro.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Pantallas de error 401/404/500 (bloque 3):
+  - Pantallas ajustadas:
+    - `NutritionistsMapScreen`
+    - `NutritionistPatientsScreen`
+  - Ajustes aplicados:
+    - integración de `getHttpErrorState` + `ScreenErrorState` para errores de carga inicial.
+    - CTA de recuperación explícito (`Reintentar`) y acción secundaria (`Volver al inicio`).
+    - mantenimiento de estados vacíos funcionales cuando no hay error de backend.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Pantallas de error 401/404/500 (bloque 4):
+  - Pantallas ajustadas:
+    - `RecommendedNutritionistsScreen`
+    - `InventoryScreen`
+  - Ajustes aplicados:
+    - separación explícita entre estado vacío funcional y error de carga inicial.
+    - integración de `getHttpErrorState` + `ScreenErrorState` con `Reintentar`.
+    - acción secundaria de recuperación (`Buscar nutricionista` / `Volver al inicio`) según contexto de pantalla.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Pantallas de error 401/404/500 (bloque 5):
+  - Pantallas ajustadas:
+    - `ChatScreen`
+    - `ProfileScreen`
+  - Ajustes aplicados:
+    - `Chat`: estado de error al cargar mensajes con `ScreenErrorState` + `Reintentar`, y estado vacío separado cuando no hay mensajes.
+    - `Profile`: error de carga de perfil con recuperación explícita (`Reintentar` / `Volver al inicio`) sin romper el resto del flujo de edición.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Copy UX + vacíos accionables (bloque 3):
+  - Pantallas ajustadas:
+    - `ScheduleAppointmentScreen`
+  - Ajustes aplicados:
+    - texto de estado vacío más específico (explica que no hay bloques abiertos en la semana actual).
+    - se mantienen CTAs directas de acción (`Buscar otro nutri`, `Ir a mis turnos`) para reducir fricción.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 1):
+  - Pantallas ajustadas:
+    - `DiscoverScreen`
+    - `MyNutritionistsScreen`
+    - `InvitationsScreen`
+  - Ajustes aplicados:
+    - tarjetas principales migradas a `AppCard`.
+    - estados/badges puntuales migrados a `Badge` (rating/compatibilidad/estado/anamnesis/meta paciente).
+    - CTAs primarios migrados a `PrimaryButton` (buscar/agendar/chat/aceptar/invitar).
+    - se preservó el comportamiento actual de navegación y acciones.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 2):
+  - Pantallas ajustadas:
+    - `AppointmentsScreen`
+    - `NotificationsScreen`
+  - Ajustes aplicados:
+    - tarjetas principales migradas a `AppCard`.
+    - estados y etiquetas clave migrados a `Badge`.
+    - acciones primarias de turnos migradas a `PrimaryButton` (reprogramar/pagar).
+    - cabeceras de contexto migradas a `SectionHeader` (totales/filtros).
+    - se preservó el comportamiento actual de navegación y acciones.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 3):
+  - Pantallas ajustadas:
+    - `HomeScreen`
+    - `MenuScreen`
+  - Ajustes aplicados:
+    - CTAs principales migrados a `PrimaryButton`.
+    - chips/etiquetas de valor migradas a `Badge`.
+    - filas de menú y tarjeta de cierre de sesión migradas a `AppCard`.
+    - se preservó el comportamiento actual de navegación y acciones.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 4):
+  - Pantallas ajustadas:
+    - `AuthenticatedHomeScreen`
+  - Ajustes aplicados:
+    - `Checklist inicial` migrado a `AppCard` + `SectionHeader` + `Badge` de progreso.
+    - badge de rol en header migrado a `Badge`.
+    - badge principal del tip diario migrado a `Badge`.
+    - títulos de sección migrados a `SectionHeader` (`Guías Alimentarias Argentinas`, `Acceso rápido`).
+    - se preservó el comportamiento actual de navegación y acciones.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 5):
+  - Pantallas ajustadas:
+    - `LoginScreen`
+    - `RegisterScreen`
+    - `FindMyNutriScreen`
+  - Ajustes aplicados:
+    - contenedores principales de formulario/tarjetas migrados a `AppCard`.
+    - CTAs principales de auth migrados a `PrimaryButton` (`Ingresar`, `Crear cuenta`).
+    - títulos de sección de registro migrados a `SectionHeader`.
+    - se preservó el comportamiento actual de navegación y acciones.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 6):
+  - Pantallas ajustadas:
+    - `ConversationsScreen`
+    - `ChatScreen`
+  - Ajustes aplicados:
+    - tarjetas de conversación migradas a `AppCard`.
+    - estado contextual del header de chat migrado a `Badge`.
+    - se preservó el comportamiento actual de navegación y acciones.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 7):
+  - Pantallas ajustadas:
+    - `NutritionalEducationScreen`
+    - `NutritionTipsScreen`
+    - `FoodGuidesScreen`
+  - Ajustes aplicados:
+    - tarjetas informativas y de contenido migradas a `AppCard`.
+    - etiquetas de categoría/contador migradas a `Badge`.
+    - títulos y contexto de sección migrados a `SectionHeader`.
+    - estados vacíos de búsqueda migrados a `EmptyState` con acción de limpiar filtros.
+    - CTA principal de recurso oficial en guías migrada a `PrimaryButton`.
+    - se preservó el comportamiento actual de navegación, favoritos y expansión de contenido.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 8):
+  - Pantallas ajustadas:
+    - `AnamnesisFormScreen`
+    - `InventoryScreen`
+    - `NutritionistAvailabilityScreen`
+  - Ajustes aplicados:
+    - contenedores principales de secciones migrados a `AppCard`.
+    - CTAs principales de guardado/publicación migrados a `PrimaryButton`.
+    - estados vacíos migrados a `EmptyState` con recuperación directa cuando aplica.
+    - se preservó el comportamiento actual de formularios, filtros, edición y acciones sobre ítems/bloques.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 9):
+  - Pantallas ajustadas:
+    - `NutritionistDetailScreen`
+    - `NutritionistPatientWorkspaceScreen`
+    - `NutritionistPatientsScreen`
+  - Ajustes aplicados:
+    - tarjetas principales y contenedores de detalle/listado migrados a `AppCard`.
+    - CTAs principales de acciones clínicas y de paciente migrados a `PrimaryButton`.
+    - estados vacíos/no disponible migrados a `EmptyState` (detalle, listado, plantillas y anamnesis sin cargar).
+    - se preservó el comportamiento actual de match, turnos, historia clínica, planes, recetas y navegación al workspace.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 10):
+  - Pantallas ajustadas:
+    - `NutritionistRatingScreen`
+    - `NutritionistsMapScreen`
+    - `OtherAppsScreen`
+  - Ajustes aplicados:
+    - contenedores principales y tarjetas migrados a `AppCard`.
+    - botones primarios de acción migrados a `PrimaryButton`.
+    - estados vacíos informativos migrados a `EmptyState` en mapa web.
+    - encabezados de sección migrados a `SectionHeader` en mapa y otras apps.
+    - se preservó el comportamiento actual de calificación, navegación a detalle y accesos externos.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Unificación de componentes reutilizables (bloque legacy 11):
+  - Pantallas ajustadas:
+    - `PatientPlansRecipesScreen`
+    - `ProfileScreen`
+    - `RecommendedNutritionistsScreen`
+    - `RescheduleAppointmentScreen`
+  - Ajustes aplicados:
+    - estados vacíos migrados a `EmptyState` con copy y recuperación más claros.
+    - badges de estado/rol/rating/compatibilidad migrados a `Badge`.
+    - CTAs principales migradas a `PrimaryButton` (guardar perfil, match/pasar/ver perfil, descargas PDF y completar anamnesis).
+    - tarjetas y bloques clave migrados a `AppCard` (anamnesis, secciones de perfil, feedback y slots de reprogramación).
+    - encabezado de contenido en planes/recetas migrado a `SectionHeader`.
+    - se preservó el comportamiento actual de swipe, navegación y acciones clínicas.
+  - Verificación final:
+    - `src/screens/*.js` ya tiene cobertura completa de `components/ui/*`.
+    - Build web OK luego del bloque (`npx expo export --platform web`).
+- Pantallas de error 401/404/500 (bloque 6):
+  - Pantallas ajustadas:
+    - `AuthenticatedHomeScreen`
+    - `PatientPlansRecipesScreen`
+    - `NutritionistPatientWorkspaceScreen`
+  - Ajustes aplicados:
+    - carga inicial con `loadError` y mapeo vía `getHttpErrorState` para evitar fallbacks silenciosos.
+    - render de `ScreenErrorState` con acción de `Reintentar` y CTA secundaria contextual por pantalla.
+    - fallback explícito cuando falta paciente en workspace para recovery inmediato hacia `Mis pacientes`.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Copy UX + vacíos accionables (bloque 4):
+  - Pantallas ajustadas:
+    - `FoodGuidesScreen`
+    - `NutritionTipsScreen`
+    - `RecommendedNutritionistsScreen`
+    - `NutritionistPatientWorkspaceScreen` (modal de plantillas)
+    - `PatientPlansRecipesScreen` (anamnesis vacía)
+  - Ajustes aplicados:
+    - estados vacíos con CTA explícito incluso cuando no hay filtros activos.
+    - acciones secundarias de recuperación cruzada entre educación/tips y navegación de seguimiento.
+    - en perfiles no permitidos (`Recommended`) se agregó salida clara a inicio y acceso contextual para nutricionistas.
+    - en `TemplateModal` se agregó acción directa para crear la primera plantilla.
+    - en anamnesis vacía del paciente se agregó CTA a `Mis nutricionistas` y recarga rápida.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Jerarquía tipográfica + responsive (bloque 2):
+  - Pantallas ajustadas:
+    - `FoodGuidesScreen`
+    - `NutritionTipsScreen`
+  - Ajustes aplicados:
+    - contenedor de contenido centrado con ancho máximo por breakpoint (`1040/920/full`).
+    - mejor legibilidad en web/tablet para búsqueda, filtros y contenido educativo.
+    - se preservó encabezado full-width y el comportamiento de scroll/filtros existente.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Copy UX + vacíos accionables (bloque 5):
+  - Pantallas ajustadas:
+    - `PatientPlansRecipesScreen`
+    - `RecommendedNutritionistsScreen`
+    - `NutritionistPatientWorkspaceScreen`
+    - `InventoryScreen`
+  - Ajustes aplicados:
+    - roles restringidos con salida explícita (`Volver al inicio`) y CTA contextual por tipo de usuario (`Ver pacientes`).
+    - vacíos de planes/recetas en paciente con segunda acción directa a `Mis nutricionistas`.
+    - vacíos de recomendaciones y anamnesis con recovery secundario para destrabar el siguiente paso del flujo.
+    - vacío de inventario con navegación de salida adicional para reducir callejones sin salida.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+- Jerarquía tipográfica + responsive (bloque 3):
+  - Pantallas ajustadas:
+    - `PatientPlansRecipesScreen`
+    - `InventoryScreen`
+  - Ajustes aplicados:
+    - contenedor de contenido centrado con ancho máximo por breakpoint (`1040/920/full`) para mejorar lectura en desktop/tablet.
+    - listas, vacíos y errores alineados al mismo ancho visual en pantallas de seguimiento e inventario.
+    - se preservó el header full-width y el comportamiento de tabs/filtros/acciones existentes.
+  - Build web OK luego del bloque (`npx expo export --platform web`).
+
+## Siguiente foco (orden actual)
+1. Completar pendientes de jerarquía tipográfica y responsive fino en web/tablet.
+2. Avanzar con pantallas de error 401/404/500 con recovery claro.
+3. Cierre final de copy transversal (mensajes cortos/consistentes) en pantallas residuales.

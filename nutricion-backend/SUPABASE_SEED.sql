@@ -31,6 +31,16 @@ delete from public.match_invitations where id in (
   '30000000-0000-0000-0000-000000000002'::uuid,
   '30000000-0000-0000-0000-000000000003'::uuid
 );
+delete from public.nutritionist_subscriptions where nutritionist_id in (
+  '20000000-0000-0000-0000-000000000001'::uuid,
+  '20000000-0000-0000-0000-000000000002'::uuid,
+  '20000000-0000-0000-0000-000000000003'::uuid
+);
+delete from public.nutritionist_reminder_settings where nutritionist_id in (
+  '20000000-0000-0000-0000-000000000001'::uuid,
+  '20000000-0000-0000-0000-000000000002'::uuid,
+  '20000000-0000-0000-0000-000000000003'::uuid
+);
 delete from public.app_users where id in (
   '10000000-0000-0000-0000-000000000001'::uuid,
   '10000000-0000-0000-0000-000000000002'::uuid,
@@ -40,7 +50,7 @@ delete from public.app_users where id in (
 );
 
 insert into public.app_users (
-  id, name, email, password_hash, user_type, age, gender, address,
+  id, auth_user_id, name, email, password_hash, user_type, age, gender, address,
   phone, dietary_preferences, diseases, search_goal,
   degree, specialty, services_offered, accepts_insurance, insurance_options, consultation_price,
   latitude, longitude
@@ -49,6 +59,7 @@ values
 -- Patients
 (
   '10000000-0000-0000-0000-000000000001',
+  null,
   'Lucia Gomez',
   'lucia.paciente@example.com',
   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
@@ -65,11 +76,13 @@ values
   null,
   null,
   null,
+  null,
   -34.5885,
   -58.4305
 ),
 (
   '10000000-0000-0000-0000-000000000002',
+  null,
   'Martin Diaz',
   'martin.paciente@example.com',
   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
@@ -86,12 +99,14 @@ values
   null,
   null,
   null,
+  null,
   -32.9442,
   -60.6505
 ),
 -- Nutritionists
 (
   '20000000-0000-0000-0000-000000000001',
+  null,
   'Valentina Suárez',
   'valentina.nutri@example.com',
   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
@@ -114,6 +129,7 @@ values
 ),
 (
   '20000000-0000-0000-0000-000000000002',
+  null,
   'Santiago Herrera',
   'santiago.nutri@example.com',
   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
@@ -136,6 +152,7 @@ values
 ),
 (
   '20000000-0000-0000-0000-000000000003',
+  null,
   'Carla Mendez',
   'carla.nutri@example.com',
   '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92',
@@ -155,6 +172,67 @@ values
   25000,
   -34.9205,
   -57.9536
+);
+
+insert into public.nutritionist_subscriptions (
+  nutritionist_id, plan_key, status, billing_cycle, started_at, renews_at
+)
+values
+(
+  '20000000-0000-0000-0000-000000000001',
+  'pro',
+  'active',
+  'monthly',
+  now() - interval '14 days',
+  now() + interval '16 days'
+),
+(
+  '20000000-0000-0000-0000-000000000002',
+  'elite',
+  'active',
+  'monthly',
+  now() - interval '27 days',
+  now() + interval '3 days'
+),
+(
+  '20000000-0000-0000-0000-000000000003',
+  'free',
+  'active',
+  'monthly',
+  now() - interval '30 days',
+  null
+);
+
+insert into public.nutritionist_reminder_settings (
+  nutritionist_id, delivery_channel, template_key, accent_color, background_color, text_color, cancellation_notice
+)
+values
+(
+  '20000000-0000-0000-0000-000000000001',
+  'both',
+  'classic',
+  '#0EA5A4',
+  '#ECFEFF',
+  '#0F172A',
+  'Si no podés asistir, cancelá o reprogramá con al menos 24 horas de anticipación.'
+),
+(
+  '20000000-0000-0000-0000-000000000002',
+  'whatsapp',
+  'vino',
+  '#7F1D1D',
+  '#FEF2F2',
+  '#3F1D2E',
+  'Recordá cancelar o reprogramar con anticipación para liberar el horario.'
+),
+(
+  '20000000-0000-0000-0000-000000000003',
+  'email',
+  'midnight',
+  '#4F46E5',
+  '#111827',
+  '#F8FAFC',
+  'Si no podés venir, avisá con tiempo para poder reasignar el turno.'
 );
 
 insert into public.match_invitations (
@@ -279,6 +357,14 @@ values
   now() + interval '5 days 45 minutes',
   false,
   null
+),
+(
+  '70000000-0000-0000-0000-000000000006',
+  '20000000-0000-0000-0000-000000000001',
+  now() - interval '7 days',
+  now() - interval '7 days' + interval '45 minutes',
+  true,
+  '60000000-0000-0000-0000-000000000003'
 );
 
 insert into public.appointments (
@@ -302,6 +388,29 @@ values
   now() + interval '2 days 3 hours',
   now() + interval '2 days 3 hours 45 minutes',
   'scheduled'
+),
+(
+  '60000000-0000-0000-0000-000000000003',
+  '10000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001',
+  '70000000-0000-0000-0000-000000000006',
+  now() - interval '7 days',
+  now() - interval '7 days' + interval '45 minutes',
+  'completed'
+);
+
+insert into public.nutritionist_ratings (
+  id, nutritionist_id, patient_id, score, comment, created_at, updated_at
+)
+values
+(
+  '90000000-0000-0000-0000-000000000001',
+  '20000000-0000-0000-0000-000000000001',
+  '10000000-0000-0000-0000-000000000001',
+  5,
+  'Muy buena atención y plan claro.',
+  now() - interval '6 days',
+  now() - interval '6 days'
 );
 
 insert into public.notifications (

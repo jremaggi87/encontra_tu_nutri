@@ -11,6 +11,32 @@ node_modules/
 **/.expo/
 dist/
 **/dist/
+coverage/
+**/coverage/
+tmp/
+**/tmp/
+**/.cache/
+**/.turbo/
+
+# React Native / Expo / Mobile builds
+**/.expo-shared/
+**/android/.gradle/
+**/android/build/
+**/android/app/build/
+**/ios/build/
+**/ios/Pods/
+**/ios/DerivedData/
+**/*.xcworkspace/xcuserdata/
+**/*.xcuserdata/
+**/*.xcuserstate
+**/*.hprof
+
+# Mobile signing / provisioning artifacts
+**/*.keystore
+**/*.jks
+**/*.p8
+**/*.p12
+**/*.mobileprovision
 
 # Env files (keep examples)
 .env
